@@ -1,43 +1,64 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { Package, ClipboardList, Truck, Settings, LogOut, Menu } from "lucide-react";
+
+const navItems = [
+  { href: "/staff", label: "Dashboard", icon: Package },
+  { href: "/staff/tasks", label: "Tasks", icon: ClipboardList },
+  { href: "/staff/scan", label: "Scan", icon: Package },
+  { href: "/staff/transfer", label: "Transfer", icon: Truck },
+];
 
 export default function StaffLayout({ children }: { children: React.ReactNode }) {
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [user, setUser] = useState<any>(null);
+  const pathname = usePathname();
+
+  useEffect(() => {
+    const userData = localStorage.getItem("wms_user");
+    if (userData) setUser(JSON.parse(userData));
+  }, []);
+
+  const handleSignOut = () => {
+    localStorage.removeItem("wms_user");
+    window.location.href = "/login";
+  };
 
   return (
-    <div className="min-h-screen bg-gray-900 text-white">
-      {/* Mobile Header */}
-      <div className="lg:hidden flex items-center justify-between p-4 bg-gray-800">
-        <h1 className="text-lg font-bold">WMS Pro - Staff</h1>
-        <button
-          onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-          className="p-2 rounded bg-gray-700"
-        >
-          {isMobileMenuOpen ? "✕" : "☰"}
-        </button>
-      </div>
-
-      {/* Desktop Sidebar + Content */}
-      <div className="flex">
-        {/* Sidebar */}
-        <aside className={`${isMobileMenuOpen ? "block" : "hidden"} lg:block w-64 bg-gray-800 min-h-screen p-4`}>
-          <h1 className="text-xl font-bold mb-8">WMS Pro</h1>
-          <nav className="space-y-2">
-            <a href="/staff" className="block p-2 rounded hover:bg-gray-700">Dashboard</a>
-            <a href="/staff/scan" className="block p-2 rounded hover:bg-gray-700">📷 Scan</a>
-            <a href="/staff/tasks" className="block p-2 rounded hover:bg-gray-700">📋 Tasks</a>
-            <a href="/staff/transfer" className="block p-2 rounded hover:bg-gray-700">🔄 Transfer</a>
-            <hr className="my-4 border-gray-700" />
-            <a href="/dashboard" className="block p-2 rounded hover:bg-gray-700">← Back to Admin</a>
-          </nav>
-        </aside>
-
-        {/* Main Content */}
-        <main className="flex-1 p-6">
-          {children}
-        </main>
-      </div>
+    <div className="min-h-screen bg-gray-100">
+      <nav className="bg-white shadow-sm border-b">
+        <div className="max-w-7xl mx-auto px-4">
+          <div className="flex justify-between h-16">
+            <div className="flex items-center">
+              <Link href="/staff" className="font-bold text-xl text-blue-600">WMS Staff</Link>
+              <div className="hidden md:flex ml-10 space-x-4">
+                {navItems.map((item) => (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    className={`flex items-center px-3 py-2 rounded-md text-sm font-medium ${
+                      pathname === item.href ? "bg-blue-100 text-blue-700" : "text-gray-600 hover:bg-gray-100"
+                    }`}
+                  >
+                    <item.icon className="w-4 h-4 mr-2" />
+                    {item.label}
+                  </Link>
+                ))}
+              </div>
+            </div>
+            <div className="flex items-center">
+              <span className="mr-4 text-sm text-gray-600">{user?.email || "Staff"}</span>
+              <button onClick={handleSignOut} className="flex items-center text-sm text-gray-600 hover:text-red-600">
+                <LogOut className="w-4 h-4 mr-1" />
+                Sign Out
+              </button>
+            </div>
+          </div>
+        </div>
+      </nav>
+      <main className="p-6">{children}</main>
     </div>
   );
 }
